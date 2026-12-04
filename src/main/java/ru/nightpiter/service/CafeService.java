@@ -35,19 +35,27 @@ public class CafeService {
 
     private BigDecimal ratePerMinute;
 
+
     /**
-     * Создаёт сервис и восстанавливает сохранённые данные.
+     * Создаёт сервис с рабочей базой данных.
      */
     public CafeService() {
+        this(new DatabaseManager());
+    }
+
+    /**
+     * Создаёт сервис с указанной базой данных
+     * и восстанавливает сохранённые данные.
+     *
+     * @param databaseManager менеджер базы данных
+     */
+    public CafeService(DatabaseManager databaseManager) {
         tables = IntStream.rangeClosed(1, TABLE_COUNT)
                 .mapToObj(CafeTable::new)
                 .toList();
 
         completedVisits = new ArrayList<>();
         paymentService = new PaymentService();
-
-        DatabaseManager databaseManager =
-                new DatabaseManager();
 
         databaseManager.initialize();
 
@@ -63,6 +71,7 @@ public class CafeService {
 
         logger.info("Данные антикафе загружены");
     }
+
 
     /**
      * Восстанавливает активные и завершённые посещения.

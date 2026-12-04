@@ -18,8 +18,23 @@ public class DatabaseManager {
     private static final Logger logger =
             LogManager.getLogger(DatabaseManager.class);
 
-    private static final String DATABASE_URL =
-            "jdbc:sqlite:nightpiter.db";
+    private final String databaseUrl;
+
+    /**
+     * Создаёт менеджер рабочей базы данных.
+     */
+    public DatabaseManager() {
+        this("jdbc:sqlite:nightpiter.db");
+    }
+
+    /**
+     * Создаёт менеджер базы данных с указанным адресом.
+     *
+     * @param databaseUrl адрес базы данных
+     */
+    public DatabaseManager(String databaseUrl) {
+        this.databaseUrl = databaseUrl;
+    }
 
     /**
      * Открывает подключение к базе данных.
@@ -28,7 +43,7 @@ public class DatabaseManager {
      * @throws SQLException при ошибке подключения
      */
     public Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(DATABASE_URL);
+        return DriverManager.getConnection(databaseUrl);
     }
 
     /**

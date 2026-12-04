@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
@@ -8,100 +7,45 @@
             fx:controller="ru.nightpiter.controller.MainController"
             stylesheets="@../css/styles.css"
             styleClass="root-pane">
-
     <left>
-        <VBox spacing="12" prefWidth="210"
-              styleClass="sidebar">
-
-            <Label text="NightPiter"
-                   styleClass="logo"/>
-
-            <Label text="АНТИКАФЕ"
-                   styleClass="subtitle"/>
-
+        <VBox spacing="12" prefWidth="210" styleClass="sidebar">
+            <Label text="NightPiter" styleClass="logo"/>
+            <Label text="АНТИКАФЕ" styleClass="subtitle"/>
             <Region prefHeight="30"/>
-
-            <Button fx:id="tablesButton"
-                    text="Столики"
-                    maxWidth="Infinity"
-                    onAction="#openTables"
-                    styleClass="nav-active"/>
-
-            <Button fx:id="statisticsButton"
-                    text="Статистика"
-                    maxWidth="Infinity"
-                    onAction="#openStatistics"
-                    styleClass="nav-button"/>
-
-            <Button fx:id="historyButton"
-                    text="История посещений"
-                    maxWidth="Infinity"
-                    onAction="#openHistory"
-                    styleClass="nav-button"/>
-
+            <Button fx:id="tablesButton" text="Столики" maxWidth="Infinity"
+                    onAction="#openTables" styleClass="nav-active"/>
+            <Button fx:id="statisticsButton" text="Статистика" maxWidth="Infinity"
+                    onAction="#openStatistics" styleClass="nav-button"/>
+            <Button fx:id="historyButton" text="История посещений" maxWidth="Infinity"
+                    onAction="#openHistory" styleClass="nav-button"/>
             <Region VBox.vgrow="ALWAYS"/>
-
-            <Button text="Настройки"
-                    maxWidth="Infinity"
-                    onAction="#openSettings"
-                    styleClass="nav-button"/>
+            <Button text="Настройки" maxWidth="Infinity"
+                    onAction="#openSettings" styleClass="nav-button"/>
         </VBox>
     </left>
-
     <center>
-        <VBox fx:id="tablesPage"
-              spacing="24"
-              styleClass="workspace">
-
-            <Label text="Управление столиками"
-                   styleClass="page-title"/>
-
-            <Label text="Текущее состояние антикафе"
-                   styleClass="subtitle"/>
-
+        <VBox fx:id="tablesPage" spacing="24" styleClass="workspace">
+            <Label text="Управление столиками" styleClass="page-title"/>
+            <Label text="Текущее состояние антикафе" styleClass="subtitle"/>
             <HBox spacing="16">
-
-                <VBox spacing="8"
-                      HBox.hgrow="ALWAYS"
-                      maxWidth="Infinity"
-                      styleClass="summary-card">
+                <VBox spacing="8" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="summary-card">
                     <Label text="Свободно столиков"/>
-                    <Label fx:id="freeTablesLabel"
-                           text="10 из 10"
-                           styleClass="summary-value"/>
+                    <Label fx:id="freeTablesLabel" text="10 из 10" styleClass="summary-value"/>
                 </VBox>
-
-                <VBox spacing="8"
-                      HBox.hgrow="ALWAYS"
-                      maxWidth="Infinity"
-                      styleClass="summary-card">
+                <VBox spacing="8" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="summary-card">
                     <Label text="Текущая сумма"/>
-                    <Label fx:id="totalPaymentLabel"
-                           text="0,00 ₽"
-                           styleClass="summary-value"/>
+                    <Label fx:id="totalPaymentLabel" text="0,00 ₽" styleClass="summary-value"/>
                 </VBox>
-
-                <VBox spacing="8"
-                      HBox.hgrow="ALWAYS"
-                      maxWidth="Infinity"
-                      styleClass="summary-card">
+                <VBox spacing="8" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="summary-card">
                     <Label text="Тариф"/>
-                    <Label fx:id="rateLabel"
-                           text="3 ₽ / мин"
-                           styleClass="summary-value"/>
+                    <Label fx:id="rateLabel" text="3 ₽ / мин" styleClass="summary-value"/>
                 </VBox>
-
             </HBox>
-
-            <ScrollPane fitToWidth="true"
-                        VBox.vgrow="ALWAYS">
+            <ScrollPane fx:id="tablesScrollPane" fitToWidth="true" VBox.vgrow="ALWAYS">
                 <content>
-                    <GridPane fx:id="tablesGrid"
-                              hgap="12"
-                              vgap="16"/>
+                    <GridPane fx:id="tablesGrid" hgap="12" vgap="16"/>
                 </content>
             </ScrollPane>
-
         </VBox>
     </center>
 </BorderPane>

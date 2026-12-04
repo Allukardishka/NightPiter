@@ -2,73 +2,49 @@
     -fx-font-family: "Segoe UI";
     -fx-font-size: 13px;
 }
-
-.root-pane {
-    -fx-background-color: #15171C;
-}
-
-.label {
-    -fx-text-fill: #F1F1F5;
-}
-
+.root-pane { -fx-background-color: #15171C; }
+.label { -fx-text-fill: #F1F1F5; }
 .sidebar {
     -fx-background-color: #1C1F26;
     -fx-padding: 28 16 24 16;
 }
-
 .logo {
     -fx-font-size: 27px;
     -fx-font-weight: bold;
     -fx-text-fill: #B5A9FF;
 }
-
-.subtitle {
-    -fx-text-fill: #969BA8;
-}
-
-.workspace {
-    -fx-padding: 30;
-}
-
+.subtitle { -fx-text-fill: #969BA8; }
+.workspace { -fx-padding: 30; }
 .page-title {
     -fx-font-size: 28px;
     -fx-font-weight: bold;
 }
-
+.nav-button, .nav-active {
+    -fx-alignment: center-left;
+    -fx-padding: 14;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+    -fx-font-size: 14px;
+}
 .nav-button {
     -fx-background-color: transparent;
     -fx-text-fill: #B8BBC5;
-    -fx-alignment: center-left;
-    -fx-padding: 14;
-    -fx-background-radius: 8;
-    -fx-cursor: hand;
 }
-
-.nav-button:hover {
-    -fx-background-color: #292D36;
-}
-
+.nav-button:hover { -fx-background-color: #292D36; }
 .nav-active {
     -fx-background-color: #352E50;
     -fx-text-fill: #B5A9FF;
-    -fx-alignment: center-left;
-    -fx-padding: 14;
-    -fx-background-radius: 8;
-    -fx-cursor: hand;
 }
-
 .summary-card {
     -fx-background-color: #22262E;
     -fx-background-radius: 12;
     -fx-padding: 20;
 }
-
 .summary-value {
     -fx-font-size: 26px;
     -fx-font-weight: bold;
     -fx-text-fill: #B5A9FF;
 }
-
 .table-card {
     -fx-background-color: #22262E;
     -fx-background-radius: 12;
@@ -78,83 +54,44 @@
     -fx-pref-width: 170;
     -fx-min-width: 170;
 }
-
 .table-title {
-    -fx-font-size: 17px;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
 }
-
-.status-free {
-    -fx-text-fill: #43C59E;
-    -fx-font-size: 12px;
-}
-
+.status-free, .status-occupied { -fx-font-size: 13px; }
+.status-free { -fx-text-fill: #43C59E; }
+.status-occupied { -fx-text-fill: #F2A65A; }
 .table-timer {
-    -fx-font-size: 23px;
+    -fx-font-size: 24px;
     -fx-font-weight: bold;
 }
-
 .table-payment {
-    -fx-font-size: 16px;
+    -fx-font-size: 17px;
     -fx-text-fill: #B8BBC5;
 }
-
+.action-button, .release-button {
+    -fx-background-radius: 7;
+    -fx-padding: 10 5;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
 .action-button {
     -fx-background-color: #352E50;
     -fx-text-fill: #B5A9FF;
-    -fx-background-radius: 7;
-    -fx-padding: 10 5;
-    -fx-font-size: 11px;
-    -fx-cursor: hand;
 }
-
-.action-button:hover {
-    -fx-background-color: #49406B;
-}
-
-.scroll-pane,
-.scroll-pane > .viewport {
-    -fx-background-color: transparent;
-}
-
-/* Занятый столик */
-
-.table-occupied {
-    -fx-border-color: #F2A65A;
-}
-
-.status-occupied {
-    -fx-text-fill: #F2A65A;
-    -fx-font-size: 12px;
-}
-
+.action-button:hover { -fx-background-color: #49406B; }
+.table-occupied { -fx-border-color: #F2A65A; }
 .release-button {
     -fx-background-color: #443227;
     -fx-text-fill: #F2A65A;
-    -fx-background-radius: 7;
-    -fx-padding: 10 5;
-    -fx-font-size: 11px;
-    -fx-cursor: hand;
 }
-
-.release-button:hover {
-    -fx-background-color: #5B4130;
-}
+.release-button:hover { -fx-background-color: #5B4130; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
 
 /* Диалоговые окна */
-
-.dialog-pane {
-    -fx-background-color: #22262E;
-}
-
-.dialog-pane > .header-panel {
-    -fx-background-color: #292D36;
-}
-
-.dialog-pane .label {
-    -fx-text-fill: #F1F1F5;
-}
-
+.dialog-pane { -fx-background-color: #22262E; }
+.dialog-pane > .header-panel { -fx-background-color: #292D36; }
+.dialog-pane .label { -fx-text-fill: #F1F1F5; }
 .dialog-pane .button {
     -fx-background-color: #352E50;
     -fx-text-fill: #B5A9FF;
@@ -162,17 +99,8 @@
     -fx-padding: 8 20;
     -fx-cursor: hand;
 }
-
-.dialog-pane .button:hover {
-    -fx-background-color: #49406B;
-}
-
-/* Настройки приложения */
-
-.settings-content {
-    -fx-padding: 20;
-}
-
+.dialog-pane .button:hover { -fx-background-color: #49406B; }
+.settings-content { -fx-padding: 20; }
 .text-field {
     -fx-background-color: #15171C;
     -fx-text-fill: #F1F1F5;
@@ -183,26 +111,20 @@
     -fx-padding: 12;
     -fx-font-size: 15px;
 }
-
-.text-field:focused {
-    -fx-border-color: #8B7CF6;
-}
-
-.settings-hint {
+.text-field:focused { -fx-border-color: #8B7CF6; }
+.dialog-pane .settings-hint {
     -fx-background-color: #29263B;
     -fx-background-radius: 8;
     -fx-text-fill: #B5A9FF;
     -fx-padding: 14;
     -fx-font-size: 13px;
 }
-
-.validation-error {
+.dialog-pane .validation-error {
     -fx-text-fill: #F27777;
     -fx-font-size: 12px;
 }
 
-/* Таблица истории посещений */
-
+/* История посещений */
 .history-table {
     -fx-background-color: #22262E;
     -fx-background-radius: 12;
@@ -211,125 +133,76 @@
     -fx-padding: 8;
     -fx-table-cell-border-color: transparent;
 }
-
 .history-table .column-header-background {
     -fx-background-color: #292D36;
     -fx-background-radius: 7;
 }
-
-.history-table .column-header,
-.history-table .filler {
+.history-table .column-header, .history-table .filler {
     -fx-background-color: transparent;
     -fx-size: 44px;
 }
-
 .history-table .column-header .label {
     -fx-text-fill: #B5A9FF;
     -fx-font-weight: bold;
     -fx-font-size: 12px;
 }
-
 .history-table .table-row-cell {
     -fx-background-color: #22262E;
     -fx-border-color: transparent transparent #30343E transparent;
     -fx-cell-size: 46px;
 }
-
-.history-table .table-row-cell:odd {
-    -fx-background-color: #252932;
-}
-
-.history-table .table-row-cell:hover {
-    -fx-background-color: #2E3240;
-}
-
-.history-table .table-row-cell:selected {
-    -fx-background-color: #352E50;
-}
-
+.history-table .table-row-cell:odd { -fx-background-color: #252932; }
+.history-table .table-row-cell:hover { -fx-background-color: #2E3240; }
+.history-table .table-row-cell:selected { -fx-background-color: #352E50; }
 .history-table .table-cell {
     -fx-text-fill: #F1F1F5;
     -fx-alignment: center;
     -fx-font-size: 12px;
     -fx-padding: 8 4;
 }
-
 .history-table .table-row-cell:empty {
     -fx-background-color: #22262E;
     -fx-border-color: transparent;
 }
-
-.history-table .table-row-cell:empty .table-cell {
-    -fx-border-color: transparent;
-}
-
-.history-table .placeholder .label {
-    -fx-text-fill: #969BA8;
-}
-
-.history-table .scroll-bar {
-    -fx-background-color: #22262E;
-}
-
+.history-table .table-row-cell:empty .table-cell { -fx-border-color: transparent; }
+.history-table .placeholder .label { -fx-text-fill: #969BA8; }
+.history-table .scroll-bar { -fx-background-color: #22262E; }
 .history-table .scroll-bar .thumb {
     -fx-background-color: #454956;
     -fx-background-radius: 8;
 }
 
 /* Архивная статистика */
-
 .statistics-chart {
     -fx-background-color: #22262E;
     -fx-background-radius: 12;
     -fx-padding: 20;
 }
-
 .statistics-chart .chart-title {
     -fx-text-fill: #F1F1F5;
     -fx-font-size: 17px;
     -fx-font-weight: bold;
 }
-
-.statistics-chart .chart-plot-background {
-    -fx-background-color: transparent;
-}
-
+.statistics-chart .chart-plot-background { -fx-background-color: transparent; }
 .statistics-chart .axis {
     -fx-tick-label-fill: #B8BBC5;
     -fx-tick-label-font-size: 11px;
 }
-
-.statistics-chart .axis-label {
-    -fx-text-fill: #969BA8;
-}
-
+.statistics-chart .axis-label { -fx-text-fill: #969BA8; }
 .statistics-chart .chart-horizontal-grid-lines {
     -fx-stroke: #353945;
     -fx-stroke-dash-array: 4 4;
 }
-
-.statistics-chart .chart-vertical-grid-lines {
-    -fx-stroke: transparent;
-}
-
-.statistics-chart .chart-alternative-row-fill {
-    -fx-fill: transparent;
-}
-
-.statistics-chart .chart-vertical-zero-line,
-.statistics-chart .chart-horizontal-zero-line {
-    -fx-stroke: #454956;
-}
-
+.statistics-chart .chart-vertical-grid-lines { -fx-stroke: transparent; }
+.statistics-chart .chart-alternative-row-fill { -fx-fill: transparent; }
+.statistics-chart .chart-vertical-zero-line, .statistics-chart .chart-horizontal-zero-line { -fx-stroke: #454956; }
 .statistics-chart .chart-bar {
     -fx-background-radius: 4 4 0 0;
     -fx-background-insets: 0;
 }
-
-.visits-chart .chart-bar {
-    -fx-bar-fill: #8B7CF6;
-}
-
-.revenue-chart .chart-bar {
-    -fx-bar-fill: #43C59E;
+.visits-chart .chart-bar { -fx-bar-fill: #8B7CF6; }
+.revenue-chart .chart-bar { -fx-bar-fill: #43C59E; }
+.button:focused {
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
 }
