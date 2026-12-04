@@ -5,6 +5,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ru.nightpiter.model.CafeTable;
 import ru.nightpiter.model.Visit;
+import ru.nightpiter.repository.DatabaseManager;
+import ru.nightpiter.repository.SettingsRepository;
+import ru.nightpiter.repository.VisitRepository;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -27,11 +30,13 @@ public class CafeService {
     private final List<Visit> completedVisits;
     private final PaymentService paymentService;
 
-    private BigDecimal ratePerMinute =
-            new BigDecimal("3.00");
+    private final VisitRepository visitRepository;
+    private final SettingsRepository settingsRepository;
+
+    private BigDecimal ratePerMinute;
 
     /**
-     * Создаёт сервис управления антикафе.
+     * Создаёт сервис и восстанавливает сохранённые данные.
      */
     public CafeService() {
         tables = IntStream.rangeClosed(1, TABLE_COUNT)
@@ -41,7 +46,43 @@ public class CafeService {
         completedVisits = new ArrayList<>();
         paymentService = new PaymentService();
 
-        logger.info("Создано {} столиков", TABLE_COUNT);
+        DatabaseManager databaseManager =
+                new DatabaseManager();
+
+        databaseManager.initialize();
+
+        visitRepository =
+                new VisitRepository(databaseManager);
+
+        settingsRepository =
+                new SettingsRepository(databaseManager);
+
+        ratePerMinute = settingsRepository.loadRate();
+
+        restoreVisits();
+
+        logger.info("Данные антикафе загружены");
+    }
+
+    /**
+     * Восстанавливает активные и завершённые посещения.
+     */
+    private void restoreVisits() {
+        for (Visit visit : visitRepository.findAll()) {
+            if (visit.isCompleted()) {
+                completedVisits.add(visit);
+            } else {
+                getTable(visit.getTableNumber())
+                        .occupy(visit);
+            }
+        }
+
+        logger.info(
+                "Восстановлено активных посещений: {}, "
+                        + "завершённых: {}",
+                getOccupiedTableCount(),
+                completedVisits.size()
+        );
     }
 
     /**
@@ -70,7 +111,7 @@ public class CafeService {
     }
 
     /**
-     * Начинает новое посещение.
+     * Начинает новое посещение и сохраняет его.
      *
      * @param tableNumber номер столика
      * @return созданное посещение
@@ -78,12 +119,18 @@ public class CafeService {
     public Visit startVisit(int tableNumber) {
         CafeTable table = getTable(tableNumber);
 
+        if (table.isOccupied()) {
+            throw new IllegalStateException(
+                    "Столик уже занят");
+        }
+
         Visit visit = new Visit(
                 tableNumber,
                 Instant.now(),
                 ratePerMinute
         );
 
+        visitRepository.save(visit);
         table.occupy(visit);
 
         logger.info(
@@ -105,18 +152,18 @@ public class CafeService {
 
         if (!table.isOccupied()) {
             throw new IllegalStateException(
-                    "Столик уже свободен"
-            );
+                    "Столик уже свободен");
         }
 
         Visit visit = table.getCurrentVisit();
         Instant endTime = Instant.now();
 
-        visit.complete(endTime);
-
         BigDecimal payment = paymentService
                 .calculatePayment(visit, endTime);
 
+        visitRepository.complete(tableNumber, endTime);
+
+        visit.complete(endTime);
         completedVisits.add(visit);
         table.release();
 
@@ -129,7 +176,7 @@ public class CafeService {
     }
 
     /**
-     * Возвращает текущий тариф.
+     * Возвращает действующий тариф.
      *
      * @return стоимость одной минуты
      */
@@ -138,22 +185,14 @@ public class CafeService {
     }
 
     /**
-     * Устанавливает тариф для новых посещений.
+     * Проверяет и сохраняет новый тариф.
      *
      * @param ratePerMinute новый тариф
      */
-    public void setRatePerMinute(
-            BigDecimal ratePerMinute) {
+    public void setRatePerMinute(BigDecimal ratePerMinute) {
+        validateRate(ratePerMinute);
 
-        if (ratePerMinute == null
-                || ratePerMinute.signum() <= 0
-                || ratePerMinute.stripTrailingZeros()
-                .scale() > 2) {
-            throw new IllegalArgumentException(
-                    "Введите положительный тариф "
-                            + "с точностью до копеек"
-            );
-        }
+        settingsRepository.saveRate(ratePerMinute);
 
         logger.info(
                 "Тариф изменён: {} -> {} руб./мин",
@@ -164,7 +203,23 @@ public class CafeService {
     }
 
     /**
-     * Подсчитывает количество свободных столиков.
+     * Проверяет корректность тарифа.
+     *
+     * @param rate проверяемый тариф
+     */
+    private void validateRate(BigDecimal rate) {
+        if (rate == null
+                || rate.signum() <= 0
+                || rate.stripTrailingZeros().scale() > 2) {
+
+            throw new IllegalArgumentException(
+                    "Введите положительный тариф "
+                            + "с точностью до копеек");
+        }
+    }
+
+    /**
+     * Подсчитывает свободные столики.
      *
      * @return количество свободных столиков
      */
@@ -175,7 +230,7 @@ public class CafeService {
     }
 
     /**
-     * Подсчитывает количество занятых столиков.
+     * Подсчитывает занятые столики.
      *
      * @return количество занятых столиков
      */
@@ -184,8 +239,7 @@ public class CafeService {
     }
 
     /**
-     * Рассчитывает суммарную стоимость
-     * всех активных посещений.
+     * Рассчитывает общую стоимость активных посещений.
      *
      * @return текущая сумма к оплате
      */
@@ -201,9 +255,9 @@ public class CafeService {
     }
 
     /**
-     * Возвращает историю завершённых посещений.
+     * Возвращает завершённые посещения.
      *
-     * @return список завершённых посещений
+     * @return история посещений
      */
     public List<Visit> getCompletedVisits() {
         return List.copyOf(completedVisits);

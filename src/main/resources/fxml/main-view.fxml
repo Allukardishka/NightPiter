@@ -4,6 +4,7 @@
 <?import javafx.scene.layout.*?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:id="mainPane"
             fx:controller="ru.nightpiter.controller.MainController"
             stylesheets="@../css/styles.css"
             styleClass="root-pane">
@@ -20,28 +21,36 @@
 
             <Region prefHeight="30"/>
 
-            <Button text="Столики"
+            <Button fx:id="tablesButton"
+                    text="Столики"
                     maxWidth="Infinity"
+                    onAction="#openTables"
                     styleClass="nav-active"/>
 
-            <Button text="Статистика"
+            <Button fx:id="statisticsButton"
+                    text="Статистика"
                     maxWidth="Infinity"
+                    onAction="#openStatistics"
                     styleClass="nav-button"/>
 
-            <Button text="История посещений"
+            <Button fx:id="historyButton"
+                    text="История посещений"
                     maxWidth="Infinity"
+                    onAction="#openHistory"
                     styleClass="nav-button"/>
 
             <Region VBox.vgrow="ALWAYS"/>
 
             <Button text="Настройки"
                     maxWidth="Infinity"
+                    onAction="#openSettings"
                     styleClass="nav-button"/>
         </VBox>
     </left>
 
     <center>
-        <VBox spacing="24"
+        <VBox fx:id="tablesPage"
+              spacing="24"
               styleClass="workspace">
 
             <Label text="Управление столиками"
@@ -57,7 +66,8 @@
                       maxWidth="Infinity"
                       styleClass="summary-card">
                     <Label text="Свободно столиков"/>
-                    <Label text="10 из 10"
+                    <Label fx:id="freeTablesLabel"
+                           text="10 из 10"
                            styleClass="summary-value"/>
                 </VBox>
 
@@ -66,7 +76,8 @@
                       maxWidth="Infinity"
                       styleClass="summary-card">
                     <Label text="Текущая сумма"/>
-                    <Label text="0,00 ₽"
+                    <Label fx:id="totalPaymentLabel"
+                           text="0,00 ₽"
                            styleClass="summary-value"/>
                 </VBox>
 
@@ -75,7 +86,8 @@
                       maxWidth="Infinity"
                       styleClass="summary-card">
                     <Label text="Тариф"/>
-                    <Label text="3 ₽ / мин"
+                    <Label fx:id="rateLabel"
+                           text="3 ₽ / мин"
                            styleClass="summary-value"/>
                 </VBox>
 
