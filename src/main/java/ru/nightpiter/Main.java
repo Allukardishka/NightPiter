@@ -1,6 +1,6 @@
-
 package ru.nightpiter;
 
+import javafx.application.Application;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -13,11 +13,15 @@ public class Main {
             LogManager.getLogger(Main.class);
 
     /**
-     * Запускает приложение.
+     * Запускает графическое приложение.
      *
      * @param args аргументы командной строки
      */
     public static void main(String[] args) {
-        logger.info("Приложение NightPiter запущено");
+        logger.info("Запуск приложения NightPiter");
+
+        Application.launch(
+                NightPiterApplication.class, args
+        );
     }
 }

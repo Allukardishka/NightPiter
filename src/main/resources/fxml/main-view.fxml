@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ru.nightpiter.controller.MainController"
+            stylesheets="@../css/styles.css"
+            styleClass="root-pane">
+
+    <left>
+        <VBox spacing="12" prefWidth="210"
+              styleClass="sidebar">
+
+            <Label text="NightPiter"
+                   styleClass="logo"/>
+
+            <Label text="АНТИКАФЕ"
+                   styleClass="subtitle"/>
+
+            <Region prefHeight="30"/>
+
+            <Button text="Столики"
+                    maxWidth="Infinity"
+                    styleClass="nav-active"/>
+
+            <Button text="Статистика"
+                    maxWidth="Infinity"
+                    styleClass="nav-button"/>
+
+            <Button text="История посещений"
+                    maxWidth="Infinity"
+                    styleClass="nav-button"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <Button text="Настройки"
+                    maxWidth="Infinity"
+                    styleClass="nav-button"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="24"
+              styleClass="workspace">
+
+            <Label text="Управление столиками"
+                   styleClass="page-title"/>
+
+            <Label text="Текущее состояние антикафе"
+                   styleClass="subtitle"/>
+
+            <HBox spacing="16">
+
+                <VBox spacing="8"
+                      HBox.hgrow="ALWAYS"
+                      maxWidth="Infinity"
+                      styleClass="summary-card">
+                    <Label text="Свободно столиков"/>
+                    <Label text="10 из 10"
+                           styleClass="summary-value"/>
+                </VBox>
+
+                <VBox spacing="8"
+                      HBox.hgrow="ALWAYS"
+                      maxWidth="Infinity"
+                      styleClass="summary-card">
+                    <Label text="Текущая сумма"/>
+                    <Label text="0,00 ₽"
+                           styleClass="summary-value"/>
+                </VBox>
+
+                <VBox spacing="8"
+                      HBox.hgrow="ALWAYS"
+                      maxWidth="Infinity"
+                      styleClass="summary-card">
+                    <Label text="Тариф"/>
+                    <Label text="3 ₽ / мин"
+                           styleClass="summary-value"/>
+                </VBox>
+
+            </HBox>
+
+            <ScrollPane fitToWidth="true"
+                        VBox.vgrow="ALWAYS">
+                <content>
+                    <GridPane fx:id="tablesGrid"
+                              hgap="12"
+                              vgap="16"/>
+                </content>
+            </ScrollPane>
+
+        </VBox>
+    </center>
+</BorderPane>
