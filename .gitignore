@@ -50,3 +50,7 @@ logs/
 *.db-journal
 *.db-wal
 *.db-shm
+
+# Release artifacts
+release/
+NightPiter-release.zip
