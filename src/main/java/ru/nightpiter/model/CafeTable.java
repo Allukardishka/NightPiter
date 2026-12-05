@@ -5,6 +5,11 @@ package ru.nightpiter.model;
  */
 public class CafeTable {
 
+    /**
+     * Количество столиков по техническому заданию.
+     */
+    public static final int TABLE_COUNT = 10;
+
     private final int number;
     private Visit currentVisit;
 
@@ -14,9 +19,9 @@ public class CafeTable {
      * @param number номер столика
      */
     public CafeTable(int number) {
-        if (number < 1 || number > 10) {
+        if (number < 1 || number > TABLE_COUNT) {
             throw new IllegalArgumentException(
-                    "Номер столика должен быть от 1 до 10"
+                    "Номер столика должен быть от 1 до " + TABLE_COUNT
             );
         }
 

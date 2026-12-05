@@ -25,7 +25,7 @@ public class Visit {
                  Instant startTime,
                  BigDecimal ratePerMinute) {
 
-        if (tableNumber < 1 || tableNumber > 10) {
+        if (tableNumber < 1 || tableNumber > CafeTable.TABLE_COUNT) {
             throw new IllegalArgumentException(
                     "Некорректный номер столика"
             );

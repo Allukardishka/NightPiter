@@ -1,6 +1,8 @@
 package ru.nightpiter;
 
 import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.scene.control.Alert;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -8,16 +10,19 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ru.nightpiter.controller.MainController;
 
-/** Управляет жизненным циклом графического приложения. */
+/**
+ * Управляет жизненным циклом графического приложения.
+ */
 public class NightPiterApplication extends Application {
     private static final Logger logger = LogManager.getLogger(NightPiterApplication.class);
     private MainController controller;
 
-    /** Загружает главное окно.
+    /**
+     * Загружает главное окно.
      * @param stage основное окно
-     * @throws Exception при ошибке загрузки */
+     */
     @Override
-    public void start(Stage stage) throws Exception {
+    public void start(Stage stage) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/main-view.fxml"));
             Scene scene = new Scene(loader.load(), 1200, 800);
@@ -30,11 +35,26 @@ public class NightPiterApplication extends Application {
             logger.info("Главное окно приложения открыто");
         } catch (Exception e) {
             logger.error("Ошибка загрузки главного окна", e);
-            throw e;
+            showStartupError();
+            Platform.exit();
         }
     }
 
-    /** Останавливает обновление интерфейса при закрытии. */
+    /**
+     * Сообщает пользователю об ошибке запуска без вывода технических деталей.
+     */
+    private void showStartupError() {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Ошибка запуска NightPiter");
+        alert.setHeaderText("Не удалось открыть приложение");
+        alert.setContentText("Проверьте доступность базы данных и права записи. "
+                + "Подробности находятся в logs/nightpiter.log.");
+        alert.showAndWait();
+    }
+
+    /**
+     * Останавливает обновление интерфейса при закрытии.
+     */
     @Override
     public void stop() {
         if (controller != null) {

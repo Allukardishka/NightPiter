@@ -2,6 +2,7 @@
 package ru.nightpiter.service;
 
 import ru.nightpiter.model.Visit;
+import static ru.nightpiter.model.CafeTable.TABLE_COUNT;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -15,8 +16,6 @@ import java.util.stream.IntStream;
  * на основании завершённых посещений.
  */
 public class StatisticsService {
-
-    private static final int TABLE_COUNT = 10;
 
     private final PaymentService paymentService =
             new PaymentService();

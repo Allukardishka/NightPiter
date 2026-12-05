@@ -20,18 +20,25 @@ import static ru.nightpiter.util.FormatUtils.formatMoney;
 import static ru.nightpiter.util.FormatUtils.formatDate;
 import static ru.nightpiter.util.FormatUtils.formatTime;
 
-/** Формирует страницу истории завершённых посещений. */
+/**
+ * Формирует страницу истории завершённых посещений.
+ */
 public class HistoryController {
     private final CafeService cafeService;
     private final PaymentService paymentService = new PaymentService();
 
-    /** @param cafeService сервис управления антикафе */
+    /**
+     * Создаёт контроллер истории.
+     * @param cafeService сервис управления антикафе
+     */
     public HistoryController(CafeService cafeService) {
         this.cafeService = cafeService;
     }
 
-    /** Формирует страницу истории.
-     * @return контейнер страницы */
+    /**
+     * Формирует страницу истории.
+     * @return контейнер страницы
+     */
     public VBox createView() {
         List<Visit> visits = cafeService.getCompletedVisits().stream()
                 .sorted(Comparator.comparing(Visit::getEndTime).reversed()).toList();
@@ -48,8 +55,11 @@ public class HistoryController {
         return view;
     }
 
-    /** @param visits завершённые посещения
-     * @return контейнер сводных показателей */
+    /**
+     * Формирует сводные показатели истории.
+     * @param visits завершённые посещения
+     * @return контейнер сводных показателей
+     */
     private HBox createSummary(List<Visit> visits) {
         BigDecimal revenue = visits.stream().map(this::calculatePayment)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -57,9 +67,12 @@ public class HistoryController {
                 createSummaryCard("Общая выручка", formatMoney(revenue)));
     }
 
-    /** @param title название показателя
+    /**
+     * Создаёт карточку сводного показателя.
+     * @param title название показателя
      * @param value значение
-     * @return карточка показателя */
+     * @return карточка показателя
+     */
     private VBox createSummaryCard(String title, String value) {
         Label valueLabel = new Label(value);
         valueLabel.getStyleClass().add("summary-value");
@@ -70,8 +83,11 @@ public class HistoryController {
         return card;
     }
 
-    /** @param visits список посещений
-     * @return таблица истории */
+    /**
+     * Создаёт таблицу завершённых посещений.
+     * @param visits список посещений
+     * @return таблица истории
+     */
     private TableView<Visit> createTable(List<Visit> visits) {
         TableView<Visit> table = new TableView<>();
         table.getStyleClass().add("history-table");
@@ -87,10 +103,13 @@ public class HistoryController {
         return table;
     }
 
-    /** @param title заголовок
+    /**
+     * Создаёт текстовый столбец таблицы.
+     * @param title заголовок
      * @param extractor функция получения значения
      * @param width предпочтительная ширина
-     * @return столбец таблицы */
+     * @return столбец таблицы
+     */
     private TableColumn<Visit, String> createColumn(String title, Function<Visit, String> extractor, double width) {
         TableColumn<Visit, String> column = new TableColumn<>(title);
         column.setPrefWidth(width);
@@ -100,14 +119,20 @@ public class HistoryController {
         return column;
     }
 
-    /** @param visit завершённое посещение
-     * @return итоговая стоимость */
+    /**
+     * Рассчитывает итоговую стоимость посещения.
+     * @param visit завершённое посещение
+     * @return итоговая стоимость
+     */
     private BigDecimal calculatePayment(Visit visit) {
         return paymentService.calculatePayment(visit, visit.getEndTime());
     }
 
-    /** @param visit завершённое посещение
-     * @return продолжительность в формате ЧЧ:ММ:СС */
+    /**
+     * Форматирует продолжительность посещения.
+     * @param visit завершённое посещение
+     * @return продолжительность в формате ЧЧ:ММ:СС
+     */
     private String formatDuration(Visit visit) {
         return formatTime(paymentService.calculateDuration(visit, visit.getEndTime()).getSeconds());
     }

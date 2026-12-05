@@ -5,6 +5,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ru.nightpiter.model.CafeTable;
 import ru.nightpiter.model.Visit;
+import static ru.nightpiter.model.CafeTable.TABLE_COUNT;
 import ru.nightpiter.repository.DatabaseManager;
 import ru.nightpiter.repository.SettingsRepository;
 import ru.nightpiter.repository.VisitRepository;
@@ -24,8 +25,6 @@ public class CafeService {
     private static final Logger logger =
             LogManager.getLogger(CafeService.class);
 
-    private static final int TABLE_COUNT = 10;
-
     private final List<CafeTable> tables;
     private final List<Visit> completedVisits;
     private final PaymentService paymentService;
@@ -34,7 +33,6 @@ public class CafeService {
     private final SettingsRepository settingsRepository;
 
     private BigDecimal ratePerMinute;
-
 
     /**
      * Создаёт сервис с рабочей базой данных.
@@ -71,7 +69,6 @@ public class CafeService {
 
         logger.info("Данные антикафе загружены");
     }
-
 
     /**
      * Восстанавливает активные и завершённые посещения.

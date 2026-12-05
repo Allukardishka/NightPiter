@@ -21,17 +21,25 @@ import java.util.function.Function;
 import static ru.nightpiter.util.FormatUtils.formatMoney;
 import static ru.nightpiter.util.FormatUtils.formatDuration;
 
-/** Формирует страницу архивной статистики антикафе. */
+/**
+ * Формирует страницу архивной статистики антикафе.
+ */
 public class StatisticsController {
     private final CafeService cafeService;
     private final StatisticsService statisticsService = new StatisticsService();
 
-    /** @param cafeService сервис управления антикафе */
+    /**
+     * Создаёт контроллер архивной статистики.
+     * @param cafeService сервис управления антикафе
+     */
     public StatisticsController(CafeService cafeService) {
         this.cafeService = cafeService;
     }
 
-    /** @return прокручиваемая страница архивной статистики */
+    /**
+     * Формирует страницу архивной статистики.
+     * @return прокручиваемая страница архивной статистики
+     */
     public ScrollPane createView() {
         List<Visit> visits = cafeService.getCompletedVisits();
         List<TableStatistics> statistics = statisticsService.calculateTableStatistics(visits);
@@ -50,9 +58,12 @@ public class StatisticsController {
         return scrollPane;
     }
 
-    /** @param visits завершённые посещения
+    /**
+     * Формирует основные архивные показатели.
+     * @param visits завершённые посещения
      * @param statistics показатели столиков
-     * @return контейнер сводных показателей */
+     * @return контейнер сводных показателей
+     */
     private VBox createSummary(List<Visit> visits, List<TableStatistics> statistics) {
         VBox revenue = createSummaryCard("Общая выручка", formatMoney(statisticsService.calculateTotalRevenue(visits)),
                 "Сумма завершённых посещений");
@@ -67,10 +78,13 @@ public class StatisticsController {
         return new VBox(16, new HBox(16, revenue, average), new HBox(16, popularCard, profitableCard));
     }
 
-    /** @param title название показателя
+    /**
+     * Создаёт карточку статистического показателя.
+     * @param title название показателя
      * @param value значение
      * @param description пояснение
-     * @return карточка показателя */
+     * @return карточка показателя
+     */
     private VBox createSummaryCard(String title, String value, String description) {
         Label valueLabel = new Label(value);
         valueLabel.getStyleClass().add("summary-value");
@@ -85,26 +99,35 @@ public class StatisticsController {
         return card;
     }
 
-    /** @param statistics показатели столиков
-     * @return график посещаемости */
+    /**
+     * Создаёт график количества посещений.
+     * @param statistics показатели столиков
+     * @return график посещаемости
+     */
     private BarChart<String, Number> createVisitsChart(List<TableStatistics> statistics) {
         return createChart("Количество посещений по столикам", "Посещения", statistics,
                 TableStatistics::visitCount, "visits-chart");
     }
 
-    /** @param statistics показатели столиков
-     * @return график выручки */
+    /**
+     * Создаёт график выручки.
+     * @param statistics показатели столиков
+     * @return график выручки
+     */
     private BarChart<String, Number> createRevenueChart(List<TableStatistics> statistics) {
         return createChart("Выручка по столикам", "Выручка, ₽", statistics,
                 TableStatistics::revenue, "revenue-chart");
     }
 
-    /** @param title заголовок
+    /**
+     * Формирует столбчатый график по заданным показателям.
+     * @param title заголовок
      * @param axisLabel название вертикальной оси
      * @param statistics показатели столиков
      * @param extractor функция получения значения
      * @param styleClass CSS-класс
-     * @return столбчатый график */
+     * @return столбчатый график
+     */
     private BarChart<String, Number> createChart(String title, String axisLabel,
             List<TableStatistics> statistics, Function<TableStatistics, Number> extractor, String styleClass) {
         CategoryAxis xAxis = new CategoryAxis();
@@ -128,8 +151,11 @@ public class StatisticsController {
         return chart;
     }
 
-    /** @param statistics статистика выбранного столика
-     * @return название столика или знак отсутствия данных */
+    /**
+     * Форматирует название выбранного столика.
+     * @param statistics статистика выбранного столика
+     * @return название столика или знак отсутствия данных
+     */
     private String formatTable(Optional<TableStatistics> statistics) {
         return statistics.map(item -> "Столик №" + item.tableNumber()).orElse("—");
     }

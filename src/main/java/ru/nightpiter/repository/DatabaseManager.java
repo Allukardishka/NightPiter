@@ -4,6 +4,7 @@ package ru.nightpiter.repository;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ru.nightpiter.exception.DatabaseException;
+import static ru.nightpiter.model.CafeTable.TABLE_COUNT;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -81,12 +82,12 @@ public class DatabaseManager {
                 CREATE TABLE IF NOT EXISTS visits (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     table_number INTEGER NOT NULL
-                        CHECK (table_number BETWEEN 1 AND 10),
+                        CHECK (table_number BETWEEN 1 AND %d),
                     start_time TEXT NOT NULL,
                     end_time TEXT,
                     rate_per_minute TEXT NOT NULL
                 )
-                """);
+                """.formatted(TABLE_COUNT));
     }
 
     /**

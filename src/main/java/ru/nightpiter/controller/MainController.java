@@ -23,7 +23,9 @@ import java.util.Map;
 import static ru.nightpiter.util.FormatUtils.formatMoney;
 import static ru.nightpiter.util.FormatUtils.formatTime;
 
-/** Управляет главным окном, столиками и настройками антикафе. */
+/**
+ * Управляет главным окном, столиками и настройками антикафе.
+ */
 public class MainController {
     private static final Logger logger = LogManager.getLogger(MainController.class);
     private static final int MAX_COLUMNS = 5;
@@ -35,6 +37,7 @@ public class MainController {
     private final Map<Integer, TableCard> tableCards = new HashMap<>();
     private Timeline timeline;
     private int currentColumns;
+    private boolean clockWarning;
 
     @FXML private GridPane tablesGrid;
     @FXML private ScrollPane tablesScrollPane;
@@ -47,7 +50,9 @@ public class MainController {
     @FXML private Button historyButton;
     @FXML private Button statisticsButton;
 
-    /** Инициализирует главное окно. */
+    /**
+     * Инициализирует главное окно.
+     */
     @FXML
     private void initialize() {
         displayTables();
@@ -55,7 +60,9 @@ public class MainController {
         startTimer();
     }
 
-    /** Создаёт карточки и подключает адаптивную раскладку. */
+    /**
+     * Создаёт карточки и подключает адаптивную раскладку.
+     */
     private void displayTables() {
         for (CafeTable table : cafeService.getTables()) {
             int number = table.getNumber();
@@ -66,7 +73,10 @@ public class MainController {
                 (observable, oldBounds, newBounds) -> updateColumns(newBounds.getWidth()));
     }
 
-    /** @param width доступная ширина рабочей области */
+    /**
+     * Определяет количество столбцов по доступной ширине.
+     * @param width доступная ширина рабочей области
+     */
     private void updateColumns(double width) {
         if (width <= 0) {
             return;
@@ -75,8 +85,10 @@ public class MainController {
         arrangeTables(Math.max(1, Math.min(MAX_COLUMNS, columns)));
     }
 
-    /** Перестраивает карточки без сброса посещений.
-     * @param columns количество столбцов */
+    /**
+     * Перестраивает карточки без сброса посещений.
+     * @param columns количество столбцов
+     */
     private void arrangeTables(int columns) {
         if (columns == currentColumns) {
             return;
@@ -98,8 +110,11 @@ public class MainController {
         }
     }
 
-    /** @param number номер столика
-     * @return карточка столика */
+    /**
+     * Создаёт карточку указанного столика.
+     * @param number номер столика
+     * @return карточка столика
+     */
     private TableCard createTableCard(int number) {
         Label title = createLabel("Столик " + number, "table-title");
         Label status = createLabel("● Свободен", "status-free");
@@ -115,17 +130,22 @@ public class MainController {
         return new TableCard(container, status, timer, payment, button);
     }
 
-    /** @param text отображаемый текст
+    /**
+     * Создаёт текстовый элемент с заданным стилем.
+     * @param text отображаемый текст
      * @param styleClass CSS-класс
-     * @return текстовый элемент */
+     * @return текстовый элемент
+     */
     private Label createLabel(String text, String styleClass) {
         Label label = new Label(text);
         label.getStyleClass().add(styleClass);
         return label;
     }
 
-    /** Обрабатывает действие со столиком.
-     * @param tableNumber номер столика */
+    /**
+     * Обрабатывает действие со столиком.
+     * @param tableNumber номер столика
+     */
     private void handleTableAction(int tableNumber) {
         try {
             if (cafeService.getTable(tableNumber).isOccupied()) {
@@ -140,11 +160,17 @@ public class MainController {
         }
     }
 
-    /** Запрашивает подтверждение завершения посещения.
-     * @param tableNumber номер столика */
+    /**
+     * Запрашивает подтверждение завершения посещения.
+     * @param tableNumber номер столика
+     */
     private void confirmFinishVisit(int tableNumber) {
         Visit visit = cafeService.getTable(tableNumber).getCurrentVisit();
-        BigDecimal payment = paymentService.calculatePayment(visit, Instant.now());
+        Instant now = Instant.now();
+        if (now.isBefore(visit.getStartTime())) {
+            throw new IllegalStateException("Проверьте системное время перед завершением посещения");
+        }
+        BigDecimal payment = paymentService.calculatePayment(visit, now);
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         styleDialog(alert);
         alert.setTitle("Завершение посещения");
@@ -159,8 +185,11 @@ public class MainController {
         }
     }
 
-    /** @param tableNumber номер столика
-     * @param payment итоговая стоимость */
+    /**
+     * Показывает итоговую стоимость завершённого посещения.
+     * @param tableNumber номер столика
+     * @param payment итоговая стоимость
+     */
     private void showFinalPayment(int tableNumber, BigDecimal payment) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         styleDialog(alert);
@@ -170,35 +199,64 @@ public class MainController {
         alert.showAndWait();
     }
 
-    /** Запускает обновление интерфейса каждую секунду. */
+    /**
+     * Запускает обновление интерфейса каждую секунду.
+     */
     private void startTimer() {
         timeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> updateInterface()));
         timeline.setCycleCount(Timeline.INDEFINITE);
         timeline.play();
     }
 
-    /** Останавливает обновление интерфейса. */
+    /**
+     * Останавливает обновление интерфейса.
+     */
     public void stopTimer() {
         if (timeline != null) {
             timeline.stop();
         }
     }
 
-    /** Обновляет текущие показатели и карточки. */
+    /**
+     * Обновляет текущие показатели и карточки.
+     */
     private void updateInterface() {
         Instant currentTime = Instant.now();
         BigDecimal totalPayment = BigDecimal.ZERO;
+        boolean invalidTime = false;
         for (CafeTable table : cafeService.getTables()) {
-            totalPayment = totalPayment.add(updateTableCard(table, currentTime));
+            if (table.isOccupied() && currentTime.isBefore(table.getCurrentVisit().getStartTime())) {
+                displayInvalidTime(tableCards.get(table.getNumber()));
+                invalidTime = true;
+            } else {
+                totalPayment = totalPayment.add(updateTableCard(table, currentTime));
+            }
         }
+        if (invalidTime && !clockWarning) {
+            logger.warn("Системное время раньше начала активного посещения");
+        }
+        clockWarning = invalidTime;
         freeTablesLabel.setText(cafeService.getFreeTableCount() + " из " + cafeService.getTables().size());
-        totalPaymentLabel.setText(formatMoney(totalPayment));
+        totalPaymentLabel.setText(invalidTime ? "Ошибка времени" : formatMoney(totalPayment));
         rateLabel.setText(formatMoney(cafeService.getRatePerMinute()) + " / мин");
     }
 
-    /** @param table столик
+    /**
+     * Отображает ошибку времени, не изменяя данные посещения.
+     * @param card карточка занятого столика
+     */
+    private void displayInvalidTime(TableCard card) {
+        displayOccupiedTable(card, 0, BigDecimal.ZERO);
+        card.timer().setText("—");
+        card.payment().setText("Проверьте часы");
+    }
+
+    /**
+     * Обновляет карточку и возвращает текущую стоимость посещения.
+     * @param table столик
      * @param currentTime текущий момент
-     * @return стоимость активного посещения */
+     * @return стоимость активного посещения
+     */
     private BigDecimal updateTableCard(CafeTable table, Instant currentTime) {
         TableCard card = tableCards.get(table.getNumber());
         if (!table.isOccupied()) {
@@ -212,7 +270,10 @@ public class MainController {
         return payment;
     }
 
-    /** @param card карточка свободного столика */
+    /**
+     * Отображает состояние свободного столика.
+     * @param card карточка свободного столика
+     */
     private void displayFreeTable(TableCard card) {
         card.status().setText("● Свободен");
         card.status().getStyleClass().setAll("label", "status-free");
@@ -223,9 +284,12 @@ public class MainController {
         card.container().getStyleClass().remove("table-occupied");
     }
 
-    /** @param card карточка занятого столика
+    /**
+     * Отображает состояние занятого столика.
+     * @param card карточка занятого столика
      * @param seconds продолжительность
-     * @param payment текущая стоимость */
+     * @param payment текущая стоимость
+     */
     private void displayOccupiedTable(TableCard card, long seconds, BigDecimal payment) {
         card.status().setText("● Занят");
         card.status().getStyleClass().setAll("label", "status-occupied");
@@ -238,7 +302,9 @@ public class MainController {
         }
     }
 
-    /** Открывает страницу столиков. */
+    /**
+     * Открывает страницу столиков.
+     */
     @FXML
     private void openTables() {
         mainPane.setCenter(tablesPage);
@@ -246,7 +312,9 @@ public class MainController {
         updateInterface();
     }
 
-    /** Открывает историю завершённых посещений. */
+    /**
+     * Открывает историю завершённых посещений.
+     */
     @FXML
     private void openHistory() {
         try {
@@ -258,7 +326,9 @@ public class MainController {
         }
     }
 
-    /** Открывает архивную статистику. */
+    /**
+     * Открывает архивную статистику.
+     */
     @FXML
     private void openStatistics() {
         try {
@@ -270,7 +340,10 @@ public class MainController {
         }
     }
 
-    /** @param activeButton активная кнопка меню */
+    /**
+     * Выделяет активный пункт меню.
+     * @param activeButton активная кнопка меню
+     */
     private void updateNavigation(Button activeButton) {
         tablesButton.getStyleClass().setAll("button", "nav-button");
         historyButton.getStyleClass().setAll("button", "nav-button");
@@ -278,9 +351,19 @@ public class MainController {
         activeButton.getStyleClass().setAll("button", "nav-active");
     }
 
-    /** Открывает окно настройки тарифа. */
+    /**
+     * Открывает окно настройки тарифа.
+     */
     @FXML
     private void openSettings() {
+        createSettingsDialog().showAndWait().ifPresent(this::saveRate);
+    }
+
+    /**
+     * Создаёт диалог изменения тарифа.
+     * @return настроенное диалоговое окно
+     */
+    private Dialog<BigDecimal> createSettingsDialog() {
         Dialog<BigDecimal> dialog = new Dialog<>();
         styleDialog(dialog);
         dialog.setTitle("Настройки");
@@ -294,7 +377,20 @@ public class MainController {
         Label errorLabel = new Label();
         errorLabel.getStyleClass().add("validation-error");
         pane.setContent(createSettingsContent(rateField, errorLabel));
-        pane.lookupButton(saveButton).addEventFilter(ActionEvent.ACTION, event -> {
+        configureRateValidation(dialog, saveButton, rateField, errorLabel);
+        return dialog;
+    }
+
+    /**
+     * Подключает проверку тарифа перед закрытием диалога.
+     * @param dialog окно настроек
+     * @param saveButton кнопка сохранения
+     * @param rateField поле ввода
+     * @param errorLabel сообщение об ошибке
+     */
+    private void configureRateValidation(Dialog<BigDecimal> dialog, ButtonType saveButton,
+                                         TextField rateField, Label errorLabel) {
+        dialog.getDialogPane().lookupButton(saveButton).addEventFilter(ActionEvent.ACTION, event -> {
             try {
                 parseRate(rateField.getText());
             } catch (IllegalArgumentException e) {
@@ -303,11 +399,12 @@ public class MainController {
             }
         });
         dialog.setResultConverter(button -> button == saveButton ? parseRate(rateField.getText()) : null);
-        dialog.showAndWait().ifPresent(this::saveRate);
     }
 
-    /** Сохраняет тариф и обновляет интерфейс.
-     * @param rate новый тариф */
+    /**
+     * Сохраняет тариф и обновляет интерфейс.
+     * @param rate новый тариф
+     */
     private void saveRate(BigDecimal rate) {
         try {
             cafeService.setRatePerMinute(rate);
@@ -318,9 +415,12 @@ public class MainController {
         }
     }
 
-    /** @param rateField поле ввода
+    /**
+     * Создаёт содержимое окна настроек.
+     * @param rateField поле ввода
      * @param errorLabel сообщение об ошибке
-     * @return содержимое настроек */
+     * @return содержимое настроек
+     */
     private VBox createSettingsContent(TextField rateField, Label errorLabel) {
         Label title = new Label("Стоимость одной минуты, ₽");
         rateField.setPromptText("Например, 3,50");
@@ -334,8 +434,11 @@ public class MainController {
         return content;
     }
 
-    /** @param text введённое значение
-     * @return проверенный тариф */
+    /**
+     * Проверяет и преобразует введённый тариф.
+     * @param text введённое значение
+     * @return проверенный тариф
+     */
     private BigDecimal parseRate(String text) {
         String normalized = text.trim().replace(',', '.');
         if (!normalized.matches("[0-9]+(\\.[0-9]{1,2})?")) {
@@ -348,13 +451,19 @@ public class MainController {
         return rate.setScale(2);
     }
 
-    /** @param dialog диалоговое окно */
+    /**
+     * Применяет общий стиль к диалоговому окну.
+     * @param dialog диалоговое окно
+     */
     private void styleDialog(Dialog<?> dialog) {
         dialog.initOwner(mainPane.getScene().getWindow());
         dialog.getDialogPane().getStylesheets().addAll(mainPane.getStylesheets());
     }
 
-    /** @param message описание ошибки */
+    /**
+     * Показывает сообщение об ошибке.
+     * @param message описание ошибки
+     */
     private void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         styleDialog(alert);
@@ -364,11 +473,13 @@ public class MainController {
         alert.showAndWait();
     }
 
-    /** Графические элементы карточки.
+    /**
+     * Графические элементы карточки.
      * @param container контейнер
      * @param status состояние
      * @param timer время
      * @param payment стоимость
-     * @param button кнопка */
+     * @param button кнопка
+     */
     private record TableCard(VBox container, Label status, Label timer, Label payment, Button button) { }
 }
